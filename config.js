@@ -7,6 +7,7 @@ var SIGNIN_CONFIG = {
   appUrls: [
     'https://script.google.com/macros/s/AKfycbz9CK-ZaZuV_j9p6z2vmEI5AVRFiCMLhY3k9zmLKSYWB4pK1zUkcF2SRrr9myA3qeZw0w/exec',
     'https://script.google.com/macros/s/AKfycbwpRbasOjXfWuDobnwwFVstyl8sSXCJb-IbE2A3kXGYW0eJ9LyTDLlfDTsTNm3eF4qjvw/exec',
-    'https://script.google.com/macros/s/AKfycbw4JOgmX55WIJilaQysnNvuulGL04G5nO0dhrlltxsp3iSt0oZWtvRaP6KXD-XtqYsozg/exec'
+    'https://script.google.com/macros/s/AKfycbw4JOgmX55WIJilaQysnNvuulGL04G5nO0dhrlltxsp3iSt0oZWtvRaP6KXD-XtqYsozg/exec',
+    'https://script.google.com/macros/s/AKfycbzFW4jcjfXysk6x-_kOS9_-PZkWg_KL_N5cy-a1D-aypn-SWMKpz1WQ8o6t_LazUkI/exec'
     ]
 };
