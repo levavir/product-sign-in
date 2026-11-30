@@ -9,5 +9,9 @@ var SIGNIN_CONFIG = {
     'https://script.google.com/macros/s/AKfycbwpRbasOjXfWuDobnwwFVstyl8sSXCJb-IbE2A3kXGYW0eJ9LyTDLlfDTsTNm3eF4qjvw/exec',
     'https://script.google.com/macros/s/AKfycbw4JOgmX55WIJilaQysnNvuulGL04G5nO0dhrlltxsp3iSt0oZWtvRaP6KXD-XtqYsozg/exec',
     'https://script.google.com/macros/s/AKfycbzFW4jcjfXysk6x-_kOS9_-PZkWg_KL_N5cy-a1D-aypn-SWMKpz1WQ8o6t_LazUkI/exec'
-    ]
+    ],
+  /* T-22, used by index-next.html only; index.html ignores them. After a sign-in with the button, the page waits for Google's window to close,
+     up to signInWaitMs milliseconds, and shows signInWaitText meanwhile. */
+  signInWaitMs: 3000,
+  signInWaitText: 'נכנסים...'
 };
