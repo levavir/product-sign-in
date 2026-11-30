@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- index-next.html: the next version of index.html, the sign-in page of the new student launcher, product.aethos-ai.com (spec-app, chapter 5.2).
+     Shows the Google sign-in window and asks for identity only (name and email). After sign-in, posts the identity token to the app
+     in a POST form, so the token is not kept in the address. Settings: config.js. Return address: the app parameter, within the allow list in config.js.
+     T-22 (spec-v8.1.3.md, section 15): after a sign-in with the button, Google's popup is still open when the token arrives. Leaving the page at once
+     left the popup open and empty over the app. Now the page shows the waiting text and leaves when the focus comes back to it (the popup closed),
+     or when the wait time in config.js ends, whichever is first. When the page already has the focus (automatic sign-in, no popup), it leaves at once. -->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>כניסה: מסך ההפעלה לתלמידים</title>
+  <style>
+    :root { --bg: #f6f7f9; --card: #ffffff; --ink: #10192c; --muted: #6b7385; --line: #d5d9e0; --accent: #10192c; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0a101c; --card: #10192c; --ink: #eef1f6; --muted: #9aa4b7; --line: #2a3448; --accent: #ffffff; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); font-family: system-ui, "Segoe UI", Arial, sans-serif; padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 32px 28px; max-width: 420px; width: 100%; text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 1.4rem; color: var(--accent); }
+    p { margin: 0 0 20px; color: var(--muted); line-height: 1.6; }
+    #btn { display: flex; justify-content: center; min-height: 44px; }
+    .err { color: #b3261e; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>מסך ההפעלה לתלמידים</h1>
+    <p>נכנסים עם חשבון הגוגל שמחובר לקלוד. מגוגל מתקבלים רק פרטי הזהות: שם, כתובת מייל ותמונה.</p>
+    <div id="btn"></div>
+    <p id="wait" hidden></p>
+    <p class="err" id="err" hidden></p>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    function showErr(t) { var e = document.getElementById('err'); e.textContent = t; e.hidden = false; }
+
+    /** Return address: the app parameter when it is in the allow list, otherwise the first in the list. The closed list prevents sending the token to a foreign address. */
+    function appUrl() {
+      var list = (window.SIGNIN_CONFIG || {}).appUrls || [];
+      var m = location.search.match(/[?&]app=([^&]+)/), want = m ? decodeURIComponent(m[1]) : '';
+      return list.indexOf(want) >= 0 ? want : list[0];
+    }
+
+    /** Token from Google: posted to the app in a form, in the top frame, once only. */
+    var sent = false;
+    function send(credential) {
+      if (sent) return; sent = true;
+      var f = document.createElement('form');
+      f.method = 'POST'; f.action = appUrl(); f.target = '_top';
+      var i = document.createElement('input');
+      i.type = 'hidden'; i.name = 'credential'; i.value = credential;
+      f.appendChild(i); document.body.appendChild(f); f.submit();
+    }
+
+    /** T-22: wait for the popup to close (the focus comes back) or for the wait time, whichever is first. Wait time and text: config.js. */
+    var waiting = false;
+    function onCredential(resp) {
+      if (sent || waiting) return;
+      var c = window.SIGNIN_CONFIG || {}, ms = Number(c.signInWaitMs) || 0;
+      if (ms <= 0 || document.hasFocus()) return send(resp.credential);
+      waiting = true;
+      var w = document.getElementById('wait');
+      if (c.signInWaitText) { w.textContent = c.signInWaitText; w.hidden = false; }
+      document.getElementById('btn').hidden = true;
+      var go = function () { window.removeEventListener('focus', go); clearTimeout(t); send(resp.credential); };
+      var t = setTimeout(go, ms);
+      window.addEventListener('focus', go);
+    }
+
+    /** After Back from the app the browser may show this page again as it was left, from its memory: the page starts over, so the button works again. */
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      sent = false; waiting = false;
+      document.getElementById('wait').hidden = true; document.getElementById('btn').hidden = false;
+    });
+
+    function start() {
+      var c = window.SIGNIN_CONFIG || {};
+      if (!c.clientId || !(c.appUrls && c.appUrls.length)) return showErr('הדף עדיין לא הוגדר. פונים למרצה.');
+      var btn = document.getElementById('btn');
+      setTimeout(function () { if (!btn.children.length) showErr('כפתור הכניסה לא נטען. מרעננים את הדף, ואם זה חוזר, פונים למרצה.'); }, 4000);
+      try {
+      google.accounts.id.initialize({ client_id: c.clientId, callback: onCredential, auto_select: true, itp_support: true });
+      google.accounts.id.renderButton(btn, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'he' });
+      if (/[?&]signout=1/.test(location.search)) google.accounts.id.disableAutoSelect();
+      else google.accounts.id.prompt();
+      } catch (e) { showErr('הכניסה לא הופעלה. פונים למרצה.'); }
+    }
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async onload="start()" onerror="showErr('ספריית הכניסה של גוגל לא נטענה. בודקים את החיבור לרשת ומרעננים.')"></script>
+</body>
+</html>
